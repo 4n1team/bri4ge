@@ -172,3 +172,6 @@ License: GPLv3 covers the source code only. The ΔGrid font and the ΔN1 design 
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). No warranty. It can delete files and
 remove applications, so use it at your own risk.
+
+---
+<sub>Nokia, N-Gage and Symbian are trademarks of their respective owners. ΔN1 is not affiliated with them. But we dream about it.</sub>
