@@ -14,7 +14,7 @@ bri4ge.py log E:/logs/mygame.log -f
 
 Two parts:
 
-* `sis/bri4ge_1.0.sis`: a small app that runs on the phone.
+* `sis/bri4ge_1.1.sis`: a small app that runs on the phone.
 * `pc/bri4ge.py`: one Python file for Windows, Linux or macOS. Python 3.8+,
   nothing to install.
 
@@ -34,8 +34,8 @@ be no key presses, screenshots or silent installs.
 
 ## Set up
 
-1. Copy `bri4ge_1.0.sis` to the phone and install it.
-2. Start **BRIΔGE**, press **Password** and type a password of 10 characters or
+1. Copy `bri4ge_1.1.sis` to the phone and install it.
+2. Start **BRIΔGE**, press **Password** (**PASS** in the released SIS) and type a password of 10 characters or
    more (an empty one switches network access off again). Until you do, the bridge accepts nothing from the network.
 3. The phone screen shows its address. On the computer:
 
@@ -50,6 +50,12 @@ python bri4ge.py info
 `BRI4GE_PASSWORD` instead.
 
 On Windows, type `py bri4ge.py` if `python` is not found.
+
+## The phone screen
+
+The source here builds a plain screen: the state and address, a log of what the
+computer does, and the buttons Password, Start / Stop, Hide and Exit. The
+released SIS looks different.
 
 ## Commands
 
@@ -107,6 +113,12 @@ this bridge. A few things we learned the hard way on a real 808:
 
 Have fun. These phones deserve a second life.
 
+## What it writes
+
+The only file BRIΔGE keeps is your password, in its private folder on C:. The
+log is in memory. `install` uploads the package to the same private folder and
+deletes it afterwards. Files you `push` stay where you put them.
+
 ## Security
 
 * No password, no access. The bridge then listens on the phone itself only and
@@ -133,7 +145,7 @@ Have fun. These phones deserve a second life.
 ## Protocol
 
 TCP port 7788, text, one request per line, fields separated by TAB. The phone
-greets with `BRI4GE 1.0 <nonce>`; reply `auth <hex HMAC-SHA1(password, nonce)>`.
+greets with `BRI4GE 1.1 <nonce>`; reply `auth <hex HMAC-SHA1(password, nonce)>`.
 Every answer is any number of `= ` data lines and then one `OK` or `ERR` line.
 `pc/bri4ge.py` is the reference client.
 
@@ -155,6 +167,8 @@ Symbian Developers community rules ask. Read the code before you trust it, and
 report what breaks.
 
 ## License
+
+License: GPLv3 covers the source code only. The ΔGrid font and the ΔN1 design (name, icons, interface graphics) © ΔN1. All rights reserved. Not covered by GPL.
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). No warranty. It can delete files and
 remove applications, so use it at your own risk.

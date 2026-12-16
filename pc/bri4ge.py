@@ -202,8 +202,8 @@ def run(a):
     elif c == "install":
         # The bridge's private folder: other apps cannot swap the file.
         remote = "C:/private/e0d8b21d/install.sis"
-        phone.push(a.sis, remote)
         try:
+            phone.push(a.sis, remote)
             print(phone.call("install", remote, timeout=320)[1])
         finally:
             try:

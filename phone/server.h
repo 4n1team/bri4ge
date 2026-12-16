@@ -5,6 +5,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QStringList>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTime>
@@ -12,7 +13,7 @@
 
 #include "device.h"
 
-#define BRI4GE_VERSION "1.0"
+#define BRI4GE_VERSION "1.1"
 #define BRI4GE_PORT 7788
 
 struct Client
@@ -34,11 +35,21 @@ public:
     ~Server();
     void start();
 
+    enum State { Off, Stopped, NoNetwork, Failed, Open };
+    State state() const;
+    QString address() const { return m_address; }  // LAN IPv4, or empty
+    QStringList clients() const;    // addresses of logged-in clients
+
 public slots:
     void askPassword();
+    void startStop();               // the owner closes or reopens the port
 
 signals:
     void message(const QString &text);
+    void changed();                 // state, address or clients
+    void activity(const QString &verb, const QString &detail);
+    void result(bool ok);           // of the last activity
+    void linked(const QString &address);    // a client has logged in
 
 private slots:
     void onConnection();
@@ -49,6 +60,7 @@ private slots:
 
 private:
     void listen();
+    void findAddress();
     void loadPassword();
     bool savePassword(const QByteArray &password);
     void pump(QTcpSocket *socket);
@@ -58,12 +70,15 @@ private:
     QTcpServer m_server;
     QHash<QTcpSocket *, Client> m_clients;
     QByteArray m_password;
+    QString m_address;
     QTimer m_housekeeping;
     InstallerJob *m_job;
     QTcpSocket *m_jobOwner;
+    QString m_jobName;               // "install name.sis", for the log
     QHash<quint32, int> m_failures;      // wrong passwords per peer address
     QHash<quint32, QTime> m_lockedSince;
     bool m_keepAwake;
+    bool m_stopped;
 };
 
 #endif

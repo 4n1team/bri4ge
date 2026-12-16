@@ -123,7 +123,7 @@ QByteArray writeChunk(const QString &name, qint64 offset, const QByteArray &data
 }
 } // namespace
 
-Server::Server() : m_job(0), m_jobOwner(0), m_keepAwake(true)
+Server::Server() : m_job(0), m_jobOwner(0), m_keepAwake(true), m_stopped(false)
 {
     connect(&m_server, SIGNAL(newConnection()), this, SLOT(onConnection()));
     connect(&m_housekeeping, SIGNAL(timeout()), this, SLOT(onHousekeeping()));
@@ -141,17 +141,58 @@ Server::~Server()
         m_job->wait();
 }
 
+Server::State Server::state() const
+{
+    if (m_password.isEmpty())
+        return Off;
+    if (m_stopped)
+        return Stopped;
+    if (!m_server.isListening())
+        return Failed;
+    return m_address.isEmpty() ? NoNetwork : Open;
+}
+
+// Only an address a client could be accepted on: the same rule as isLocalPeer,
+// so a mobile data address is never shown.
+void Server::findAddress()
+{
+    m_address.clear();
+    foreach (const QHostAddress &address, QNetworkInterface::allAddresses()) {
+        if (address.protocol() == QAbstractSocket::IPv4Protocol && (address.toIPv4Address() >> 24) != 127
+                && isLocalPeer(address)) {
+            m_address = address.toString();
+            return;
+        }
+    }
+}
+
+QStringList Server::clients() const
+{
+    QStringList list;
+    for (QHash<QTcpSocket *, Client>::const_iterator i = m_clients.constBegin(); i != m_clients.constEnd(); ++i) {
+        if (i.value().authed)
+            list << i.key()->peerAddress().toString();
+    }
+    return list;
+}
+
 void Server::start()
 {
     loadPassword();
     listen();
     m_housekeeping.start(10000);
+    findAddress();
+    emit changed();
 }
 
 // Without a password only the phone itself can connect, and nobody can log in.
 void Server::listen()
 {
     m_server.close();
+    if (m_stopped) {
+        emit message("Stopped: the port is closed.");
+        return;
+    }
     const bool open = !m_password.isEmpty();
     if (!m_server.listen(open ? QHostAddress::Any : QHostAddress::LocalHost, BRI4GE_PORT)) {
         emit message("Cannot listen: " + m_server.errorString());
@@ -186,12 +227,14 @@ bool Server::savePassword(const QByteArray &password)
     QFile file(temporary);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(password) != password.size()
             || !file.flush()) {
+        file.remove();
         emit message("Cannot save the password: " + file.errorString());
         return false;
     }
     file.close();
     QFile::remove(PasswordFile);
     if (!file.rename(PasswordFile)) {
+        file.remove();
         emit message("Cannot save the password: " + file.errorString());
         return false;
     }
@@ -220,6 +263,24 @@ void Server::askPassword()
     foreach (QTcpSocket *socket, m_clients.keys())
         socket->abort();
     listen();
+    findAddress();
+    emit changed();
+}
+
+void Server::startStop()
+{
+    if (m_password.isEmpty()) {
+        emit message("No password set: the network is closed anyway.");
+        return;
+    }
+    m_stopped = !m_stopped;
+    if (m_stopped)
+        releaseWlan();
+    foreach (QTcpSocket *socket, m_clients.keys())
+        socket->abort();
+    listen();
+    findAddress();
+    emit changed();
 }
 
 void Server::onConnection()
@@ -315,7 +376,8 @@ void Server::authenticate(QTcpSocket *socket, const QByteArray &answer)
         client.since.start();
         m_failures.remove(ip);
         socket->write(ok());
-        emit message("Client logged in: " + socket->peerAddress().toString());
+        emit linked(socket->peerAddress().toString());
+        emit changed();
         return;
     }
     ++m_failures[ip];
@@ -342,6 +404,14 @@ void Server::execute(QTcpSocket *socket, const QList<QByteArray> &args)
             socket->write(err("not a number"));
             return;
         }
+    }
+
+    if (cmd != "ping") {
+        // Never the data itself: only the file name or the short numeric arguments.
+        QStringList detail;
+        for (int i = 1; i <= n && !(cmd == "write" && i > 1) && !(cmd == "read" && i > 1); ++i)
+            detail << QString::fromUtf8(args.at(i).left(200));
+        emit activity(QString::fromLatin1(cmd.left(16)), detail.join(" "));
     }
 
     if (cmd == "ping" && n == 0)
@@ -385,6 +455,7 @@ void Server::execute(QTcpSocket *socket, const QList<QByteArray> &args)
         } else {
             m_job = new InstallerJob(cmd == "install", QString::fromUtf8(args.at(1)));
             m_jobOwner = socket;
+            m_jobName = QString::fromLatin1(cmd) + " " + QFileInfo(path(args.at(1))).fileName();
             m_clients[socket].busy = true;
             connect(m_job, SIGNAL(finished()), this, SLOT(onJobDone()));
             m_job->start();
@@ -394,6 +465,8 @@ void Server::execute(QTcpSocket *socket, const QList<QByteArray> &args)
         reply = err("unknown command or wrong number of arguments");
     }
     socket->write(reply);
+    if (cmd != "ping")
+        emit result(!reply.startsWith("ERR "));
 }
 
 void Server::onJobDone()
@@ -402,7 +475,11 @@ void Server::onJobDone()
     QTcpSocket *owner = m_jobOwner;
     m_job = 0;
     m_jobOwner = 0;
-    emit message(QString::fromUtf8(job->reply).trimmed());
+    // Its own line: other commands may have been logged while it ran.
+    const bool failed = job->reply.startsWith("ERR ");
+    emit message(m_jobName + (failed ? " ERR" : " OK"));
+    if (failed)
+        emit message(QString::fromUtf8(job->reply).trimmed());
     if (owner && m_clients.contains(owner)) {
         owner->write(job->reply);
         m_clients[owner].busy = false;
@@ -419,6 +496,7 @@ void Server::onGone()
     if (socket == m_jobOwner)
         m_jobOwner = 0;
     socket->deleteLater();
+    emit changed();
 }
 
 // Every 10 s: drop strangers and silent clients, keep the screen and Wi-Fi up.
@@ -431,12 +509,14 @@ void Server::onHousekeeping()
         if (m_clients[socket].since.elapsed() > limit * 1000)
             socket->abort();
     }
-    if (m_keepAwake && !m_password.isEmpty()) {
+    if (m_keepAwake && !m_stopped && !m_password.isEmpty()) {
         keepAwake();
         const QString note = holdWlan();
         if (!note.isEmpty())
             emit message(note);
     }
-    if (!m_server.isListening())
+    if (!m_stopped && !m_server.isListening())
         listen();
+    findAddress();
+    emit changed();      // the Wi-Fi address may have changed
 }

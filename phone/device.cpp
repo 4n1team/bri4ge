@@ -21,6 +21,7 @@
 #include <swi/sisregistryentry.h>
 #include <SWInstApi.h>
 #include <SWInstDefs.h>
+#include <hwrmvibra.h>
 
 namespace {
 const TUint32 OwnUid = 0xE0D8B21D;
@@ -422,6 +423,22 @@ TInt attachWlan()
     return KErrNotFound;
 }
 } // namespace
+
+// The vibra object is kept for the life of the process. If the phone refuses
+// (vibration off in the profile), the key press is simply silent.
+void vibrate()
+{
+    static CHWRMVibra *vibra = 0;
+    if (!vibra)
+        TRAP_IGNORE(vibra = CHWRMVibra::NewL());
+    if (vibra)
+        TRAP_IGNORE(vibra->StartVibraL(25));
+}
+
+void sendToBackground()
+{
+    CCoeEnv::Static()->RootWin().SetOrdinalPosition(-1);
+}
 
 void releaseWlan()
 {
