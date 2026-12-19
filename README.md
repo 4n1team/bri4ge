@@ -34,10 +34,12 @@ be no key presses, screenshots or silent installs.
 
 ## Set up
 
-1. Download the latest SIS from [Releases](https://github.com/4n1team/bri4ge/releases/latest), copy it to the
+1. Download the latest SIS from
+   [Releases](https://github.com/4n1team/bri4ge/releases/latest), copy it to the
    phone and install it.
-2. Start **BRIΔGE**, press **Password** (**PASS** in the released SIS) and type a password of 10 characters or
-   more (an empty one switches network access off again). Until you do, the bridge accepts nothing from the network.
+2. Start **BRIΔGE**, press **Password** (**PASS** in the released SIS) and type
+   a password of 10 characters or more (an empty one switches network access off
+   again). Until you do, the bridge accepts nothing from the network.
 3. The phone screen shows its address. On the computer:
 
 ```
@@ -88,7 +90,8 @@ Run it with --help to see the commands.
 Test loop: install the SIS, find the app UID with `apps`, `launch` it,
 `shot screen.png` and look at the picture.
 Screen coordinates for `tap` and `swipe` are the pixels of the screenshot.
-Send one command at a time and wait for it to finish. Take a `shot` before you tap.
+Send one command at a time and wait for it to finish.
+Take a `shot` before you tap.
 Never delete, uninstall or kill anything you did not create; ask me.
 Do not press volume keys or start anything that makes sound.
 One agent at a time.
@@ -110,7 +113,8 @@ deletes it afterwards. Files you `push` stay where you put them.
   answers nothing but `ping`.
 * With a password it serves only private addresses on the phone's own subnet,
   and checks the password with an HMAC-SHA1 challenge, so the password itself is
-  not sent. The challenge is not from a cryptographically secure generator. Five wrong tries block that address for one minute.
+  not sent. The challenge is not from a cryptographically secure generator. Five
+  wrong tries block that address for one minute.
 * **Traffic is not encrypted, and the computer does not verify the phone.**
   Someone on the same network can read your files and screenshots in transit,
   slip commands into an open connection, or capture one login and then guess the
@@ -145,6 +149,9 @@ SYMBIAN_SDK=/path/to/sdk SIGN_CERT=my.cer SIGN_KEY=my.key ./build_sis.sh
 
 See the top of `build_sis.sh` for details.
 
+`vibrate()`, `Server::clients()` and the `linked()` signal are the API for skins
+added with `SKIN_DIR`.
+
 ## How this was made
 
 Built with heavy AI assistance: the code and this text were written largely by
@@ -154,10 +161,12 @@ report what breaks.
 
 ## License
 
-License: GPLv3 covers the source code only. The ΔGrid font and the ΔN1 design (name, icons, interface graphics) © ΔN1. All rights reserved. Not covered by GPL.
+The source code is GPL-3.0-or-later, see [LICENSE](LICENSE). The GPL covers
+the source code only: the ΔGrid font and the ΔN1 design (name, icons, interface
+graphics) are © ΔN1, all rights reserved, and are not under the GPL.
 
-The source code is GPL-3.0-or-later, see [LICENSE](LICENSE). No warranty. It can delete files and
-remove applications, so use it at your own risk.
+No warranty. BRIΔGE can delete files and remove applications, so use it at your
+own risk.
 
 ---
 <sub>Nokia, N-Gage and Symbian are trademarks of their respective owners. ΔN1 is not affiliated with them. But we dream about it.</sub>

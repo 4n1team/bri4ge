@@ -68,5 +68,5 @@ void Screen::onChanged()
     case Server::Failed:    text = "Cannot listen"; break;
     case Server::Open:      text = "Open\n" + m_server->address() + " port " + QString::number(BRI4GE_PORT); break;
     }
-    m_status->setText("BRI" "\xCE\x94" "GE " BRI4GE_VERSION "\n" + text);
+    m_status->setText("BRIΔGE " BRI4GE_VERSION "\n" + text);
 }
