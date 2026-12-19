@@ -1,5 +1,9 @@
 # BRIΔGE
 
+![BRIΔGE animation: commands on the computer and the phone screen](https://github.com/4n1team/bri4ge/releases/download/media/bri4ge_demo.gif)
+
+[![Play the video on YouTube](https://github.com/4n1team/bri4ge/releases/download/media/bri4ge_cover.png)](https://youtube.com/shorts/paJxmQiIJNg)
+
 Develop for Symbian on a real phone, from your computer. Install a SIS, press
 keys, touch the screen, take screenshots and copy files over Wi-Fi.
 
