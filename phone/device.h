@@ -21,7 +21,7 @@ void keepAwake();
 // Returns an empty string, or a note for the log.
 QString holdWlan();
 void releaseWlan();
-void vibrate();               // a short tick under the finger; silent
+void vibrate();               // short silent tick; used by the skin
 void sendToBackground();      // behind the other applications, still serving
 
 // Silent install / uninstall blocks for a long time, so it has its own thread.

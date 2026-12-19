@@ -201,7 +201,7 @@ def run(a):
         print(a.local)
     elif c == "install":
         # The bridge's private folder: other apps cannot swap the file.
-        remote = "C:/private/e0d8b21d/install.sis"
+        remote = "C:/private/e0d8b21d/install-%s.sis" % os.urandom(4).hex()
         try:
             phone.push(a.sis, remote)
             print(phone.call("install", remote, timeout=320)[1])

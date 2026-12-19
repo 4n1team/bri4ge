@@ -204,7 +204,8 @@ void Server::listen()
         return;
     }
     foreach (const QHostAddress &address, QNetworkInterface::allAddresses()) {
-        if (address.protocol() == QAbstractSocket::IPv4Protocol && (address.toIPv4Address() >> 24) != 127)
+        if (address.protocol() == QAbstractSocket::IPv4Protocol && (address.toIPv4Address() >> 24) != 127
+                && isLocalPeer(address))
             emit message(QString("Connect to %1:%2").arg(address.toString()).arg(BRI4GE_PORT));
     }
 }
@@ -254,6 +255,7 @@ void Server::askPassword()
     if (password.isEmpty()) {
         QFile::remove(PasswordFile);
         m_password.clear();
+        releaseWlan();          // nothing to stay awake for
     } else if (password.size() < MinPassword) {
         emit message("Password not changed: need 10 characters or more.");
         return;
@@ -305,6 +307,7 @@ void Server::onConnection()
         QByteArray seed = QDateTime::currentDateTime().toString("yyyyMMddhhmmsszzz").toAscii();
         for (int i = 0; i < 4; ++i)
             seed += QByteArray::number(uint(Math::Random()));
+        seed += QByteArray::number(uint(User::FastCounter()));   // not a CSPRNG
         client.nonce = QCryptographicHash::hash(seed, QCryptographicHash::Sha1).toHex();
         m_clients.insert(socket, client);
         connect(socket, SIGNAL(readyRead()), this, SLOT(onData()));

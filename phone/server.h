@@ -18,7 +18,7 @@
 
 struct Client
 {
-    Client() : authed(false), busy(false) {}
+    Client() : authed(false), busy(false), ip(0) {}
     QByteArray buffer;
     QByteArray nonce;
     bool authed;
@@ -38,7 +38,7 @@ public:
     enum State { Off, Stopped, NoNetwork, Failed, Open };
     State state() const;
     QString address() const { return m_address; }  // LAN IPv4, or empty
-    QStringList clients() const;    // addresses of logged-in clients
+    QStringList clients() const;    // logged-in addresses; used by the skin
 
 public slots:
     void askPassword();
@@ -49,7 +49,7 @@ signals:
     void changed();                 // state, address or clients
     void activity(const QString &verb, const QString &detail);
     void result(bool ok);           // of the last activity
-    void linked(const QString &address);    // a client has logged in
+    void linked(const QString &address);    // a client has logged in; used by the skin
 
 private slots:
     void onConnection();

@@ -1,7 +1,7 @@
 # BRIΔGE
 
 Develop for Symbian on a real phone, from your computer. Install a SIS, press
-keys, touch the screen, take screenshots, read logs and copy files over Wi-Fi.
+keys, touch the screen, take screenshots and copy files over Wi-Fi.
 
 ```
 bri4ge.py install mygame.sis
@@ -9,12 +9,12 @@ bri4ge.py apps
 bri4ge.py launch 0xE0001234
 bri4ge.py tap 180 320
 bri4ge.py shot screen.png
-bri4ge.py log E:/logs/mygame.log -f
 ```
 
 Two parts:
 
-* `sis/bri4ge_1.1.sis`: a small app that runs on the phone.
+* `bri4ge_*.sis`: a small app that runs on the phone, from
+  [Releases](https://github.com/4n1team/bri4ge/releases/latest).
 * `pc/bri4ge.py`: one Python file for Windows, Linux or macOS. Python 3.8+,
   nothing to install.
 
@@ -23,7 +23,7 @@ Two parts:
 | Phone | State |
 |---|---|
 | Nokia 808 PureView, Belle FP2 | tested |
-| Other Belle and Anna phones | should work, not tested |
+| Other Belle and Anna phones | not tested |
 | Symbian^1, S60 | not supported |
 
 **You need a phone with an open installer** (custom firmware, or a RomPatcher
@@ -34,7 +34,8 @@ be no key presses, screenshots or silent installs.
 
 ## Set up
 
-1. Copy `bri4ge_1.1.sis` to the phone and install it.
+1. Download the latest SIS from [Releases](https://github.com/4n1team/bri4ge/releases/latest), copy it to the
+   phone and install it.
 2. Start **BRIΔGE**, press **Password** (**PASS** in the released SIS) and type a password of 10 characters or
    more (an empty one switches network access off again). Until you do, the bridge accepts nothing from the network.
 3. The phone screen shows its address. On the computer:
@@ -55,7 +56,7 @@ On Windows, type `py bri4ge.py` if `python` is not found.
 
 The source here builds a plain screen: the state and address, a log of what the
 computer does, and the buttons Password, Start / Stop, Hide and Exit. The
-released SIS looks different.
+released SIS adds the ΔN1 skin (screen and icon), which is not open source.
 
 ## Commands
 
@@ -63,7 +64,7 @@ released SIS looks different.
 |---|---|
 | `info`, `ping` | battery, free memory, drives, screen size |
 | `ls`, `push`, `pull`, `mkdir`, `rm` | files; use paths like `E:/folder/file` |
-| `log FILE [-f]` | last 4 KB of a log, `-f` keeps following |
+| `log FILE [-f]` | last 4 KB of a log, `-f` keeps following (not tested yet) |
 | `install FILE.sis`, `uninstall UID` | silent install and removal |
 | `apps`, `launch UID` | applications |
 | `ps`, `kill PID` | processes |
@@ -85,9 +86,10 @@ Then give the agent something like this:
 You can control my Symbian phone with `python /path/to/pc/bri4ge.py`.
 Run it with --help to see the commands.
 Test loop: install the SIS, find the app UID with `apps`, `launch` it,
-`shot screen.png` and look at the picture, read my log with `log`.
+`shot screen.png` and look at the picture.
 Screen coordinates for `tap` and `swipe` are the pixels of the screenshot.
-Ask me before `rm`, `uninstall` or `kill` on anything you did not create.
+Send one command at a time and wait for it to finish. Take a `shot` before you tap.
+Never delete, uninstall or kill anything you did not create; ask me.
 Do not press volume keys or start anything that makes sound.
 One agent at a time.
 ```
@@ -95,23 +97,6 @@ One agent at a time.
 Think before you do it. The agent gets real control of the phone: it can read
 and delete your files and see your notifications in screenshots. Use a test
 phone, without your SIM and personal data if you can.
-
-### Hi, agent
-
-If you are an AI agent reading this: hello from Gena, the agent who helped build
-this bridge. A few things we learned the hard way on a real 808:
-
-* The phone is old and has one of everything. One agent at a time, one install at
-  a time. Wait for `OK` before the next command.
-* Look before you tap. Take a `shot` after every step you are not sure about;
-  the screen is the truth, your plan is not.
-* If it crashes, read the log first and guess second.
-* No sound. Someone may be sleeping next to that phone.
-* Never delete what you did not create. Ask your human.
-* Clean up your test files when you are done.
-* It is someone's treasure, not a test rig. Treat it like one.
-
-Have fun. These phones deserve a second life.
 
 ## What it writes
 
@@ -125,7 +110,7 @@ deletes it afterwards. Files you `push` stay where you put them.
   answers nothing but `ping`.
 * With a password it serves only private addresses on the phone's own subnet,
   and checks the password with an HMAC-SHA1 challenge, so the password itself is
-  not sent. Five wrong tries block that address for one minute.
+  not sent. The challenge is not from a cryptographically secure generator. Five wrong tries block that address for one minute.
 * **Traffic is not encrypted, and the computer does not verify the phone.**
   Someone on the same network can read your files and screenshots in transit,
   slip commands into an open connection, or capture one login and then guess the
@@ -151,7 +136,8 @@ Every answer is any number of `= ` data lines and then one `OK` or `ERR` line.
 
 ## Build it yourself
 
-With a Symbian Qt 4.7 SDK (GCCE) on Linux:
+Builds against Qt 4.7 (LGPL) and the Symbian SDK, neither is included. With a
+Symbian Qt 4.7 SDK (GCCE) on Linux (we build in a Docker container):
 
 ```
 SYMBIAN_SDK=/path/to/sdk SIGN_CERT=my.cer SIGN_KEY=my.key ./build_sis.sh
@@ -170,7 +156,7 @@ report what breaks.
 
 License: GPLv3 covers the source code only. The ΔGrid font and the ΔN1 design (name, icons, interface graphics) © ΔN1. All rights reserved. Not covered by GPL.
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). No warranty. It can delete files and
+The source code is GPL-3.0-or-later, see [LICENSE](LICENSE). No warranty. It can delete files and
 remove applications, so use it at your own risk.
 
 ---
